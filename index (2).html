@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HabitFlow – Smart Habit Tracker</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080c14;
+    --bg2: #0d1422;
+    --bg3: #111827;
+    --surface: rgba(255,255,255,0.04);
+    --surface2: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f4ff;
+    --text2: #8896b3;
+    --text3: #5a6b8a;
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --cyan: #22d3ee;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --pink: #ec4899;
+    --indigo: #6366f1;
+    --grad1: linear-gradient(135deg, #6c63ff 0%, #a78bfa 100%);
+    --grad2: linear-gradient(135deg, #22d3ee 0%, #6c63ff 100%);
+    --grad3: linear-gradient(135deg, #10b981 0%, #22d3ee 100%);
+    --grad4: linear-gradient(135deg, #f59e0b 0%, #f43f5e 100%);
+    --sidebar-w: 240px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --r: 12px;
+    --r2: 16px;
+    --r3: 20px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --glow: 0 0 40px rgba(108,99,255,0.15);
+  }
+
+  [data-theme="light"] {
+    --bg: #f0f2f8;
+    --bg2: #e8ecf5;
+    --bg3: #dde3ef;
+    --surface: rgba(255,255,255,0.8);
+    --surface2: rgba(255,255,255,0.95);
+    --border: rgba(0,0,0,0.07);
+    --border2: rgba(0,0,0,0.12);
+    --text: #0f172a;
+    --text2: #475569;
+    --text3: #94a3b8;
+    --shadow: 0 8px 32px rgba(0,0,0,0.08);
+    --glow: 0 0 40px rgba(108,99,255,0.08);
+  }
+
+  html, body, #root { height: 100%; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--grad1);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(108,99,255,0.4);
+  }
+  .logo-text { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text); }
+  .logo-text span { color: var(--accent2); }
+
+  .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+  .nav-section { margin-bottom: 24px; }
+  .nav-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 1.2px; padding: 0 8px; margin-bottom: 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--r);
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 14px; font-weight: 500;
+    transition: all 0.2s;
+    margin-bottom: 2px;
+    position: relative;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(167,139,250,0.1));
+    color: var(--accent2);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .nav-item .icon { width: 20px; text-align: center; font-size: 16px; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 99px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid var(--border);
+  }
+  .user-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border-radius: var(--r);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .user-card:hover { background: var(--surface2); }
+  .avatar {
+    width: 32px; height: 32px;
+    background: var(--grad1);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .user-role { font-size: 11px; color: var(--text3); }
+
+  /* MAIN */
+  .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+  .topbar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px);
+  }
+  .topbar-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; flex: 1; }
+  .topbar-subtitle { font-size: 12px; color: var(--text3); margin-top: 1px; font-weight: 400; font-family: var(--font-body); }
+
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 8px 14px;
+    font-size: 14px; color: var(--text2);
+    cursor: text;
+    transition: all 0.2s;
+    min-width: 200px;
+  }
+  .search-box:hover { border-color: var(--border2); }
+  .search-box input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-size: 13px; width: 100%;
+    font-family: var(--font-body);
+  }
+  .search-box input::placeholder { color: var(--text3); }
+
+  .topbar-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 16px; color: var(--text2);
+  }
+  .topbar-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+
+  .page-content { padding: 24px 28px; flex: 1; }
+
+  /* GLASS CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .card:hover { border-color: var(--border2); box-shadow: var(--shadow); }
+
+  .card-glow::after {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    opacity: 0.08;
+    filter: blur(30px);
+  }
+
+  /* STAT CARDS */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card { padding: 20px; }
+  .stat-label { font-size: 12px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .stat-value { font-family: var(--font-display); font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+  .stat-change { font-size: 12px; color: var(--emerald); font-weight: 500; display: flex; align-items: center; gap: 4px; }
+  .stat-change.neg { color: var(--rose); }
+  .stat-icon {
+    position: absolute; top: 16px; right: 16px;
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  /* HABIT CARDS */
+  .habit-list { display: flex; flex-direction: column; gap: 10px; }
+  .habit-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px;
+    border-radius: var(--r2);
+    transition: all 0.25s;
+    cursor: pointer;
+  }
+  .habit-card:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+  .habit-check {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+  .habit-check.done { border-color: transparent; }
+  .habit-icon-wrap {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .habit-info { flex: 1; min-width: 0; }
+  .habit-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .habit-meta { font-size: 12px; color: var(--text3); display: flex; align-items: center; gap: 8px; }
+  .streak-badge {
+    display: flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 600;
+    color: var(--amber);
+    background: rgba(245,158,11,0.12);
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+  .habit-progress { width: 80px; }
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 2px;
+  }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.5s; }
+  .progress-pct { font-size: 11px; color: var(--text3); text-align: right; }
+  .habit-actions { display: flex; gap: 6px; opacity: 0; transition: opacity 0.2s; }
+  .habit-card:hover .habit-actions { opacity: 1; }
+  .action-btn {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+  .action-btn:hover { background: var(--border); color: var(--text); }
+  .action-btn.danger:hover { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.3); color: var(--rose); }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+  .section-action { font-size: 13px; color: var(--accent2); cursor: pointer; font-weight: 500; transition: color 0.2s; }
+  .section-action:hover { color: var(--accent); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px;
+    border-radius: var(--r);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-body);
+    border: none;
+  }
+  .btn-primary {
+    background: var(--grad1);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(108,99,255,0.3);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 24px rgba(108,99,255,0.5); transform: translateY(-1px); }
+  .btn-ghost { background: var(--surface); border: 1px solid var(--border2); color: var(--text2); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .btn-danger { background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.2); color: var(--rose); }
+  .btn-danger:hover { background: rgba(244,63,94,0.2); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.2s;
+  }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--r3);
+    padding: 28px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    animation: slideUp 0.3s;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(20px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 13px; color: var(--text2); font-weight: 500; margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%; padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    color: var(--text); font-size: 14px;
+    font-family: var(--font-body);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,99,255,0.12); }
+  .form-input option { background: var(--bg2); }
+  .color-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+  .color-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.15s;
+    border: 2px solid transparent;
+  }
+  .color-dot:hover { transform: scale(1.15); }
+  .color-dot.selected { border-color: #fff; transform: scale(1.1); }
+  .emoji-picker { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; max-height: 140px; overflow-y: auto; }
+  .emoji-btn {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+  .emoji-btn:hover { background: var(--surface2); }
+  .emoji-btn.selected { background: var(--surface2); outline: 2px solid var(--accent); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 24px; justify-content: flex-end; }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed; bottom: 24px; right: 24px;
+    display: flex; flex-direction: column; gap: 8px;
+    z-index: 2000;
+  }
+  .toast {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    min-width: 280px;
+    max-width: 360px;
+    animation: slideIn 0.3s;
+    font-size: 14px;
+  }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes slideOut { from { transform: none; opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+  .toast.out { animation: slideOut 0.3s forwards; }
+  .toast-icon { font-size: 18px; flex-shrink: 0; }
+  .toast-msg { flex: 1; font-weight: 500; }
+  .toast-close { cursor: pointer; color: var(--text3); font-size: 16px; }
+
+  /* HEATMAP */
+  .heatmap { display: flex; flex-direction: column; gap: 3px; }
+  .heatmap-week { display: flex; gap: 3px; }
+  .heatmap-cell {
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    background: var(--border);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .heatmap-cell:hover { transform: scale(1.3); }
+
+  /* PROGRESS RING */
+  .progress-ring svg { transform: rotate(-90deg); }
+  .progress-ring-text { font-family: var(--font-display); font-weight: 800; }
+
+  /* TAGS */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* QUOTE */
+  .quote-card {
+    background: linear-gradient(135deg, rgba(108,99,255,0.15), rgba(167,139,250,0.08));
+    border-color: rgba(108,99,255,0.2);
+  }
+
+  /* ACHIEVEMENT */
+  .achievement {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    transition: all 0.2s;
+  }
+  .achievement:hover { background: var(--surface2); }
+  .achievement-icon {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .achievement-name { font-size: 14px; font-weight: 600; }
+  .achievement-desc { font-size: 12px; color: var(--text3); }
+  .achievement-badge {
+    margin-left: auto;
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* CALENDAR */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-day { aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; }
+  .cal-day:hover { background: var(--surface2); }
+  .cal-day.today { border-color: var(--accent); color: var(--accent2); font-weight: 700; }
+  .cal-day.has-data { position: relative; }
+  .cal-day.has-data::after { content: ''; position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--emerald); }
+  .cal-day.empty { opacity: 0; pointer-events: none; }
+  .cal-header { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+  .cal-header-day { text-align: center; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; padding: 4px 0; }
+
+  /* CATEGORY FILTER */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-chip {
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+  .filter-chip:hover { background: var(--surface2); color: var(--text); }
+  .filter-chip.active { background: var(--grad1); border-color: transparent; color: #fff; }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+    z-index: 9999;
+    pointer-events: none;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-10vh) rotate(0); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 60px 20px; text-align: center; color: var(--text3);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+  .empty-title { font-size: 16px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+  .empty-desc { font-size: 13px; max-width: 280px; line-height: 1.6; }
+
+  /* SCORE RING */
+  .score-section { display: flex; align-items: center; gap: 24px; }
+  .score-details { flex: 1; }
+  .score-item { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .score-label { font-size: 13px; color: var(--text2); flex: 1; }
+  .score-bar-wrap { width: 100px; height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 99px; }
+  .score-pct { font-size: 12px; font-weight: 600; color: var(--text); width: 36px; text-align: right; }
+
+  /* INSIGHT CARDS */
+  .insight-card {
+    padding: 14px 16px;
+    border-radius: var(--r);
+    border: 1px solid;
+    margin-bottom: 10px;
+  }
+  .insight-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .insight-text { font-size: 12px; line-height: 1.5; }
+
+  /* WELCOME HERO */
+  .hero {
+    background: linear-gradient(135deg, rgba(108,99,255,0.12) 0%, rgba(34,211,238,0.06) 50%, rgba(16,185,129,0.04) 100%);
+    border: 1px solid rgba(108,99,255,0.2);
+    border-radius: var(--r3);
+    padding: 28px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(108,99,255,0.2), transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 40%;
+    width: 150px; height: 150px;
+    background: radial-gradient(circle, rgba(34,211,238,0.12), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-greeting { font-size: 13px; color: var(--accent2); font-weight: 500; margin-bottom: 6px; }
+  .hero-title { font-family: var(--font-display); font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .hero-sub { font-size: 14px; color: var(--text2); margin-bottom: 20px; }
+  .hero-credit { font-size: 12px; color: var(--text3); font-style: italic; }
+  .hero-credit span { color: var(--accent2); font-style: normal; font-weight: 600; }
+
+  /* WEEKLY GRID */
+  .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .week-day { text-align: center; }
+  .week-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; margin-bottom: 6px; }
+  .week-bar-wrap { height: 60px; background: var(--border); border-radius: 4px; overflow: hidden; display: flex; align-items: flex-end; }
+  .week-bar { width: 100%; border-radius: 4px; transition: height 0.5s; }
+  .week-pct { font-size: 10px; color: var(--text3); margin-top: 4px; }
+
+  /* ANALYTICS */
+  .chart-wrap { position: relative; }
+  .chart-canvas-wrap { position: relative; height: 220px; }
+
+  /* SETTINGS */
+  .settings-section { margin-bottom: 28px; }
+  .settings-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+  .settings-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    margin-bottom: 8px;
+  }
+  .settings-row-label { font-size: 14px; font-weight: 500; }
+  .settings-row-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .toggle {
+    width: 42px; height: 24px;
+    background: var(--border2);
+    border-radius: 99px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 18px; height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  .toggle.on::after { transform: translateX(18px); }
+
+  .mobile-menu-btn { display: none; }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      transform: translateX(-100%);
+      z-index: 200;
+      box-shadow: 4px 0 32px rgba(0,0,0,0.4);
+    }
+    .sidebar.open { transform: none; }
+    .mobile-menu-btn { display: flex; }
+    .page-content { padding: 16px; }
+    .topbar { padding: 12px 16px; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .search-box { display: none; }
+    .hero-title { font-size: 20px; }
+    .score-section { flex-direction: column; }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 150; }
+  }
+
+  /* CHIP CATEGORIES */
+  .cat-health { background: rgba(16,185,129,0.12); color: var(--emerald); }
+  .cat-learning { background: rgba(108,99,255,0.12); color: var(--accent2); }
+  .cat-fitness { background: rgba(245,158,11,0.12); color: var(--amber); }
+  .cat-mindfulness { background: rgba(34,211,238,0.12); color: var(--cyan); }
+  .cat-productivity { background: rgba(244,63,94,0.12); color: var(--rose); }
+  .cat-social { background: rgba(236,72,153,0.12); color: var(--pink); }
+
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback, useRef, useMemo, createContext, useContext } = React;
+
+// ─── CONSTANTS ───────────────────────────────────────────────────────────────
+const COLORS = ['#6c63ff','#22d3ee','#10b981','#f59e0b','#f43f5e','#ec4899','#a78bfa','#34d399','#fb923c','#38bdf8'];
+const EMOJIS = ['💧','🏃','📚','🧘','💪','🎯','✍️','🥗','😴','🎵','🧠','❤️','🌅','🦷','💊','📝','🏋️','🚴','🌱','☀️','🍎','🧘‍♀️','📖','🎨','🏊','🎉','⚡','🌟','💡','🔥'];
+const CATEGORIES = ['All','Health','Learning','Fitness','Mindfulness','Productivity','Social'];
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MOTIVATIONAL_QUOTES = [
+  { text: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
+  { text: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.", author: "Aristotle" },
+  { text: "The secret of your future is hidden in your daily routine.", author: "Mike Murdock" },
+  { text: "Motivation is what gets you started. Habit is what keeps you going.", author: "Jim Ryun" },
+  { text: "You'll never change your life until you change something you do daily.", author: "John C. Maxwell" },
+  { text: "Small disciplines repeated with consistency every day lead to great achievements.", author: "John C. Maxwell" },
+  { text: "Your habits will determine your future.", author: "Jack Canfield" },
+  { text: "Build good habits. They will build you.", author: "HabitFlow" },
+];
+const ACHIEVEMENTS = [
+  { id:'first', icon:'🌱', name:'First Step', desc:'Completed your first habit', color:'#10b981', req: h => h.some(x => x.totalDone >= 1) },
+  { id:'week', icon:'🔥', name:'Week Warrior', desc:'Maintained a 7-day streak', color:'#f59e0b', req: h => h.some(x => x.streak >= 7) },
+  { id:'month', icon:'👑', name:'Month Master', desc:'Maintained a 30-day streak', color:'#6c63ff', req: h => h.some(x => x.streak >= 30) },
+  { id:'five', icon:'⭐', name:'High Five', desc:'Created 5 habits', color:'#22d3ee', req: h => h.length >= 5 },
+  { id:'perfect', icon:'💯', name:'Perfect Day', desc:'Completed all habits in a day', color:'#ec4899', req: (h, comp, today) => { const ids = h.map(x=>x.id); return ids.length > 0 && ids.every(id => (comp[today]||[]).includes(id)); } },
+  { id:'thirty', icon:'🏆', name:'30-Day Club', desc:'Completed 30 habits total', color:'#f43f5e', req: h => h.reduce((a,x)=>a+x.totalDone,0) >= 30 },
+];
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function dateStr(d) { return d.toISOString().split('T')[0]; }
+function getLast7Days() {
+  return Array.from({length:7}, (_,i) => { const d = new Date(); d.setDate(d.getDate()-6+i); return dateStr(d); });
+}
+function getLast30Days() {
+  return Array.from({length:30}, (_,i) => { const d = new Date(); d.setDate(d.getDate()-29+i); return dateStr(d); });
+}
+function calcStreak(completions, habitId) {
+  let streak = 0, d = new Date();
+  while(true) {
+    const s = dateStr(d);
+    if((completions[s]||[]).includes(habitId)) { streak++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+
+// ─── CONTEXT ─────────────────────────────────────────────────────────────────
+const AppCtx = createContext(null);
+function useApp() { return useContext(AppCtx); }
+
+function AppProvider({ children }) {
+  const [habits, setHabits] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('hf_habits')||'[]'); } catch { return []; }
+  });
+  const [completions, setCompletions] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('hf_completions')||'{}'); } catch { return {}; }
+  });
+  const [theme, setTheme] = useState(() => localStorage.getItem('hf_theme')||'dark');
+  const [toasts, setToasts] = useState([]);
+
+  useEffect(() => { localStorage.setItem('hf_habits', JSON.stringify(habits)); }, [habits]);
+  useEffect(() => { localStorage.setItem('hf_completions', JSON.stringify(completions)); }, [completions]);
+  useEffect(() => {
+    localStorage.setItem('hf_theme', theme);
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  const addToast = useCallback((msg, type='success') => {
+    const id = Date.now();
+    setToasts(t => [...t, { id, msg, type }]);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3500);
+  }, []);
+
+  const addHabit = useCallback((habit) => {
+    const newH = { ...habit, id: Date.now().toString(), createdAt: todayStr(), totalDone: 0, streak: 0 };
+    setHabits(h => [...h, newH]);
+    addToast(`"${habit.name}" added! 🎉`);
+  }, [addToast]);
+
+  const editHabit = useCallback((id, updates) => {
+    setHabits(h => h.map(x => x.id===id ? {...x,...updates} : x));
+    addToast('Habit updated ✓');
+  }, [addToast]);
+
+  const deleteHabit = useCallback((id) => {
+    setHabits(h => h.filter(x => x.id!==id));
+    addToast('Habit deleted', 'error');
+  }, [addToast]);
+
+  const toggleHabit = useCallback((id) => {
+    const today = todayStr();
+    setCompletions(c => {
+      const prev = c[today]||[];
+      const done = prev.includes(id);
+      return { ...c, [today]: done ? prev.filter(x=>x!==id) : [...prev, id] };
+    });
+    // update streak + totalDone
+    setHabits(h => h.map(hab => {
+      if(hab.id !== id) return hab;
+      const today = todayStr();
+      const tempComp = {...completions};
+      const prevDone = (tempComp[today]||[]).includes(id);
+      const streak = calcStreak({...tempComp, [today]: prevDone ? (tempComp[today]||[]).filter(x=>x!==id) : [...(tempComp[today]||[]), id]}, id);
+      return { ...hab, streak, totalDone: prevDone ? Math.max(0, hab.totalDone-1) : hab.totalDone+1 };
+    }));
+  }, [completions]);
+
+  const today = todayStr();
+  const todayCompletions = completions[today]||[];
+
+  return (
+    <AppCtx.Provider value={{ habits, completions, theme, setTheme, toasts, addToast, addHabit, editHabit, deleteHabit, toggleHabit, todayCompletions, today }}>
+      {children}
+    </AppCtx.Provider>
+  );
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function Toasts() {
+  const { toasts } = useApp();
+  const icons = { success:'✅', error:'❌', info:'ℹ️', warning:'⚠️' };
+  return (
+    <div className="toast-container">
+      {toasts.map(t => (
+        <div key={t.id} className="toast">
+          <span className="toast-icon">{icons[t.type]||'✅'}</span>
+          <span className="toast-msg">{t.msg}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── CONFETTI ─────────────────────────────────────────────────────────────────
+function Confetti({ active }) {
+  const pieces = useMemo(() => active ? Array.from({length:60}, (_,i) => ({
+    id: i,
+    x: Math.random()*100,
+    color: COLORS[Math.floor(Math.random()*COLORS.length)],
+    size: 6+Math.random()*6,
+    duration: 2+Math.random()*2,
+    delay: Math.random()*0.5,
+  })) : [], [active]);
+  if(!active) return null;
+  return <>{pieces.map(p => (
+    <div key={p.id} className="confetti-piece" style={{
+      left: p.x+'vw', background: p.color,
+      width: p.size+'px', height: p.size+'px',
+      animationDuration: p.duration+'s', animationDelay: p.delay+'s',
+    }} />
+  ))}</>;
+}
+
+// ─── PROGRESS RING ─────────────────────────────────────────────────────────────
+function ProgressRing({ value, max, size=100, stroke=8, color='#6c63ff', label, sub }) {
+  const r = (size-stroke)/2;
+  const circ = 2*Math.PI*r;
+  const pct = max>0 ? Math.min(value/max,1) : 0;
+  const dash = pct*circ;
+  return (
+    <div className="progress-ring" style={{position:'relative', width:size, height:size, flexShrink:0}}>
+      <svg width={size} height={size}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--border)" strokeWidth={stroke} />
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={stroke}
+          strokeDasharray={`${dash} ${circ}`} strokeLinecap="round" style={{transition:'stroke-dasharray 0.8s'}} />
+      </svg>
+      <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}>
+        {label && <div className="progress-ring-text" style={{fontSize:size*0.18, color}}>{label}</div>}
+        {sub && <div style={{fontSize:10,color:'var(--text3)',marginTop:1}}>{sub}</div>}
+      </div>
+    </div>
+  );
+}
+
+// ─── HABIT MODAL ──────────────────────────────────────────────────────────────
+function HabitModal({ habit, onClose }) {
+  const { addHabit, editHabit } = useApp();
+  const [name, setName] = useState(habit?.name||'');
+  const [icon, setIcon] = useState(habit?.icon||'🎯');
+  const [color, setColor] = useState(habit?.color||COLORS[0]);
+  const [category, setCategory] = useState(habit?.category||'Health');
+  const [frequency, setFrequency] = useState(habit?.frequency||'daily');
+  const [goal, setGoal] = useState(habit?.goal||1);
+  const isEdit = !!habit;
+
+  const save = () => {
+    if(!name.trim()) return;
+    if(isEdit) editHabit(habit.id, { name, icon, color, category, frequency, goal });
+    else addHabit({ name, icon, color, category, frequency, goal });
+    onClose();
+  };
+
+  return (
+    <div className="modal-overlay" onClick={e => e.target===e.currentTarget && onClose()}>
+      <div className="modal">
+        <div className="modal-title">{isEdit ? '✏️ Edit Habit' : '✨ New Habit'}</div>
+        <div className="form-group">
+          <label className="form-label">Habit Name</label>
+          <input className="form-input" value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Drink 8 glasses of water" />
+        </div>
+        <div className="form-group">
+          <label className="form-label">Choose Icon</label>
+          <div className="emoji-picker">
+            {EMOJIS.map(e => <div key={e} className={`emoji-btn ${icon===e?'selected':''}`} onClick={()=>setIcon(e)}>{e}</div>)}
+          </div>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Color</label>
+          <div className="color-picker">
+            {COLORS.map(c => <div key={c} className={`color-dot ${color===c?'selected':''}`} style={{background:c}} onClick={()=>setColor(c)} />)}
+          </div>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Category</label>
+          <select className="form-input" value={category} onChange={e=>setCategory(e.target.value)}>
+            {CATEGORIES.filter(x=>x!=='All').map(c=><option key={c}>{c}</option>)}
+          </select>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Frequency</label>
+          <select className="form-input" value={frequency} onChange={e=>setFrequency(e.target.value)}>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+          </select>
+        </div>
+        <div className="modal-actions">
+          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="btn btn-primary" onClick={save}>{isEdit ? 'Save Changes' : 'Add Habit'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── SIDEBAR ──────────────────────────────────────────────────────────────────
+const NAV_ITEMS = [
+  { id:'dashboard', icon:'🏠', label:'Dashboard' },
+  { id:'habits', icon:'✅', label:'Habits' },
+  { id:'analytics', icon:'📊', label:'Analytics' },
+  { id:'calendar', icon:'📅', label:'Calendar' },
+  { id:'settings', icon:'⚙️', label:'Settings' },
+];
+
+function Sidebar({ page, setPage, open, setOpen }) {
+  const { habits, todayCompletions, theme } = useApp();
+  const remaining = habits.filter(h => !todayCompletions.includes(h.id)).length;
+  return (
+    <>
+      {open && <div className="overlay" onClick={()=>setOpen(false)} />}
+      <aside className={`sidebar ${open?'open':''}`}>
+        <div className="sidebar-logo">
+          <div className="logo-icon">⚡</div>
+          <div className="logo-text">Habit<span>Flow</span></div>
+        </div>
+        <nav className="sidebar-nav">
+          <div className="nav-section">
+            <div className="nav-label">Navigation</div>
+            {NAV_ITEMS.map(item => (
+              <div key={item.id} className={`nav-item ${page===item.id?'active':''}`} onClick={()=>{setPage(item.id);setOpen(false);}}>
+                <span className="icon">{item.icon}</span>
+                {item.label}
+                {item.id==='habits' && remaining>0 && <span className="nav-badge">{remaining}</span>}
+              </div>
+            ))}
+          </div>
+        </nav>
+        <div className="sidebar-footer">
+          <div className="user-card">
+            <div className="avatar">MH</div>
+            <div>
+              <div className="user-name">Muhammad Haseeb</div>
+              <div className="user-role">{theme==='dark'?'🌙 Dark Mode':'☀️ Light Mode'}</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}
+
+// ─── TOPBAR ───────────────────────────────────────────────────────────────────
+function Topbar({ page, setOpen, search, setSearch }) {
+  const { theme, setTheme } = useApp();
+  const titles = { dashboard:['Dashboard','Good to see you!'], habits:['Habits','Manage your daily habits'], analytics:['Analytics','Track your progress'], calendar:['Calendar','Habit history'], settings:['Settings','Preferences & data'] };
+  const [t, sub] = titles[page]||['HabitFlow',''];
+  return (
+    <div className="topbar">
+      <button className="topbar-btn mobile-menu-btn" onClick={()=>setOpen(o=>!o)}>☰</button>
+      <div style={{flex:1}}>
+        <div className="topbar-title">{t}</div>
+        <div className="topbar-subtitle">{sub}</div>
+      </div>
+      <div className="search-box">
+        <span>🔍</span>
+        <input placeholder="Search habits..." value={search} onChange={e=>setSearch(e.target.value)} />
+      </div>
+      <button className="topbar-btn" onClick={()=>setTheme(th=>th==='dark'?'light':'dark')} title="Toggle theme">
+        {theme==='dark'?'☀️':'🌙'}
+      </button>
+      <button className="topbar-btn" title="Notifications">🔔</button>
+    </div>
+  );
+}
+
+// ─── DASHBOARD PAGE ───────────────────────────────────────────────────────────
+function Dashboard({ setPage }) {
+  const { habits, completions, todayCompletions, today, addToast } = useApp();
+  const [showConfetti, setShowConfetti] = useState(false);
+  const quote = useMemo(() => MOTIVATIONAL_QUOTES[Math.floor(Math.random()*MOTIVATIONAL_QUOTES.length)], []);
+  const last7 = getLast7Days();
+  const totalHabits = habits.length;
+  const doneToday = todayCompletions.length;
+  const pctToday = totalHabits>0 ? Math.round((doneToday/totalHabits)*100) : 0;
+  const bestStreak = habits.reduce((m,h)=>Math.max(m,h.streak),0);
+  const totalDone = habits.reduce((a,h)=>a+h.totalDone,0);
+  const prodScore = Math.min(100, Math.round((pctToday*0.5) + (Math.min(bestStreak,30)/30*30) + (Math.min(totalDone,100)/100*20)));
+
+  const weekData = last7.map(d => {
+    const done = habits.filter(h=>(completions[d]||[]).includes(h.id)).length;
+    return { day: new Date(d+'T00:00:00').toLocaleDateString('en',{weekday:'short'}), pct: totalHabits>0?Math.round((done/totalHabits)*100):0 };
+  });
+
+  const recentActs = [];
+  for(let i=0; i<7 && recentActs.length<5; i++) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = dateStr(d);
+    (completions[ds]||[]).forEach(id => {
+      const h = habits.find(x=>x.id===id);
+      if(h && recentActs.length<5) recentActs.push({ habit:h, date:ds });
+    });
+  }
+
+  useEffect(() => {
+    if(pctToday===100 && totalHabits>0) { setShowConfetti(true); setTimeout(()=>setShowConfetti(false),3000); }
+  }, [pctToday, totalHabits]);
+
+  return (
+    <div className="page-content">
+      <Confetti active={showConfetti} />
+      {/* HERO */}
+      <div className="hero">
+        <div style={{marginBottom:18,padding:'12px 22px',background:'linear-gradient(135deg,rgba(108,99,255,0.22),rgba(167,139,250,0.12))',border:'1px solid rgba(167,139,250,0.35)',borderRadius:16,display:'inline-block'}}>
+          <div style={{fontSize:11,color:'var(--text3)',letterSpacing:'2px',textTransform:'uppercase',marginBottom:4}}>✦ Created By</div>
+          <div style={{fontFamily:'var(--font-display)',fontSize:32,fontWeight:800,background:'linear-gradient(135deg,#a78bfa,#22d3ee)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',lineHeight:1.1}}>Muhammad Haseeb</div>
+        </div>
+        <div className="hero-greeting">👋 Welcome back!</div>
+        <div className="hero-title">Today's your day to shine ✨</div>
+        <div className="hero-sub">{new Date().toLocaleDateString('en',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div>
+        <div style={{display:'flex',alignItems:'center',gap:20,flexWrap:'wrap'}}>
+          <ProgressRing value={doneToday} max={totalHabits||1} size={80} stroke={7} color="#6c63ff" label={`${pctToday}%`} sub="today" />
+          <div>
+            <div style={{fontSize:15,fontWeight:600,marginBottom:4}}>{doneToday} of {totalHabits} habits completed</div>
+            {pctToday===100 && totalHabits>0 ? <div style={{color:'#10b981',fontWeight:600,fontSize:13}}>🎉 Perfect day! Amazing work!</div>
+             : pctToday>0 ? <div style={{fontSize:13,color:'var(--text2)'}}>Keep going! {totalHabits-doneToday} habit{totalHabits-doneToday!==1?'s':''} remaining</div>
+             : <div style={{fontSize:13,color:'var(--text3)'}}>Start your first habit of the day!</div>}
+          </div>
+        </div>
+      </div>
+
+      {/* STATS */}
+      <div className="stat-grid">
+        {[
+          { label:'Total Habits', value:totalHabits, icon:'📋', color:'#6c63ff', change:'+'+totalHabits+' active' },
+          { label:'Best Streak', value:bestStreak+'d', icon:'🔥', color:'#f59e0b', change:'Personal best' },
+          { label:'Total Completions', value:totalDone, icon:'✅', color:'#10b981', change:'All time' },
+          { label:'Productivity Score', value:prodScore+'%', icon:'⚡', color:'#22d3ee', change:'Today' },
+        ].map(s => (
+          <div key={s.label} className="card stat-card" style={{padding:20}}>
+            <div className="stat-icon" style={{background:`${s.color}18`}}>{s.icon}</div>
+            <div className="stat-label">{s.label}</div>
+            <div className="stat-value" style={{color:s.color}}>{s.value}</div>
+            <div className="stat-change">{s.change}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid-2" style={{marginBottom:24}}>
+        {/* WEEKLY PROGRESS */}
+        <div className="card" style={{padding:20}}>
+          <div className="section-header"><div className="section-title">📈 Weekly Progress</div></div>
+          <div className="week-grid">
+            {weekData.map((w,i) => (
+              <div key={i} className="week-day">
+                <div className="week-label">{w.day}</div>
+                <div className="week-bar-wrap">
+                  <div className="week-bar" style={{height:w.pct+'%',background:`linear-gradient(180deg,#6c63ff,#a78bfa)`,minHeight:w.pct>0?4:0}} />
+                </div>
+                <div className="week-pct">{w.pct}%</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* PRODUCTIVITY SCORE */}
+        <div className="card" style={{padding:20}}>
+          <div className="section-header"><div className="section-title">⚡ Productivity Score</div></div>
+          <div className="score-section">
+            <ProgressRing value={prodScore} max={100} size={90} stroke={8} color="#6c63ff" label={prodScore} sub="/ 100" />
+            <div className="score-details">
+              {[
+                { label:'Daily Completion', val:pctToday, color:'#6c63ff' },
+                { label:'Streak Bonus', val:Math.min(100,Math.round(bestStreak/30*100)), color:'#f59e0b' },
+                { label:'Consistency', val:Math.min(100,Math.round(totalDone/50*100)), color:'#10b981' },
+              ].map(s => (
+                <div key={s.label} className="score-item">
+                  <div className="score-label">{s.label}</div>
+                  <div className="score-bar-wrap"><div className="score-bar-fill" style={{width:s.val+'%',background:s.color,height:'100%'}} /></div>
+                  <div className="score-pct">{s.val}%</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid-2" style={{marginBottom:24}}>
+        {/* TODAY'S HABITS */}
+        <div className="card" style={{padding:20}}>
+          <div className="section-header">
+            <div className="section-title">📋 Today's Habits</div>
+            <div className="section-action" onClick={()=>setPage('habits')}>View all →</div>
+          </div>
+          {habits.length===0 ? (
+            <div className="empty-state" style={{padding:'30px 20px'}}>
+              <div className="empty-icon">🌱</div>
+              <div className="empty-title">No habits yet</div>
+              <div className="empty-desc">Add your first habit to get started!</div>
+            </div>
+          ) : (
+            <div className="habit-list">
+              {habits.slice(0,4).map(h => {
+                const done = todayCompletions.includes(h.id);
+                return (
+                  <div key={h.id} className="habit-card card" style={{padding:'10px 14px'}}>
+                    <div className={`habit-check ${done?'done':''}`} style={{background:done?h.color:'transparent',borderColor:done?h.color:'var(--border2)'}}>
+                      {done && <span style={{color:'#fff',fontSize:12}}>✓</span>}
+                    </div>
+                    <div className="habit-icon-wrap" style={{background:`${h.color}18`}}>{h.icon}</div>
+                    <div className="habit-info">
+                      <div className="habit-name" style={{textDecoration:done?'line-through':'none',opacity:done?0.6:1}}>{h.name}</div>
+                      <div className="habit-meta">
+                        <span className="streak-badge">🔥 {h.streak}d</span>
+                        <span style={{color:`cat-${h.category.toLowerCase()}`}}>{h.category}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* QUOTE + ACHIEVEMENTS */}
+        <div style={{display:'flex',flexDirection:'column',gap:16}}>
+          <div className="card quote-card" style={{padding:20}}>
+            <div style={{fontSize:13,color:'var(--accent2)',fontWeight:600,marginBottom:8}}>💭 Daily Inspiration</div>
+            <div style={{fontSize:15,color:'var(--text)',lineHeight:1.6,marginBottom:10,fontStyle:'italic'}}>"{quote.text}"</div>
+            <div style={{fontSize:12,color:'var(--text3)'}}>— {quote.author}</div>
+          </div>
+          <div className="card" style={{padding:20,flex:1}}>
+            <div className="section-title" style={{marginBottom:12}}>🏆 Achievements</div>
+            {ACHIEVEMENTS.slice(0,3).map(a => {
+              const earned = a.req(habits, completions, today);
+              return (
+                <div key={a.id} className="achievement" style={{marginBottom:8,opacity:earned?1:0.4}}>
+                  <div className="achievement-icon" style={{background:`${a.color}18`}}>{a.icon}</div>
+                  <div>
+                    <div className="achievement-name">{a.name}</div>
+                    <div className="achievement-desc">{a.desc}</div>
+                  </div>
+                  {earned && <span style={{marginLeft:'auto',fontSize:11,background:'rgba(16,185,129,0.15)',color:'#10b981',padding:'2px 8px',borderRadius:99,fontWeight:600}}>Earned</span>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* RECENT ACTIVITY */}
+      <div className="card" style={{padding:20}}>
+        <div className="section-title" style={{marginBottom:12}}>⏱ Recent Activity</div>
+        {recentActs.length===0 ? (
+          <div className="empty-state" style={{padding:'20px'}}>
+            <div className="empty-title">No recent activity</div>
+            <div className="empty-desc">Complete habits to see your activity here</div>
+          </div>
+        ) : (
+          <div style={{display:'flex',flexDirection:'column',gap:8}}>
+            {recentActs.map((a,i) => (
+              <div key={i} style={{display:'flex',alignItems:'center',gap:12,padding:'8px 0',borderBottom:'1px solid var(--border)'}}>
+                <div style={{width:32,height:32,borderRadius:8,background:`${a.habit.color}18`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:16}}>{a.habit.icon}</div>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:13,fontWeight:500}}>{a.habit.name}</div>
+                  <div style={{fontSize:11,color:'var(--text3)'}}>{a.date===today?'Today':a.date}</div>
+                </div>
+                <span style={{fontSize:11,background:'rgba(16,185,129,0.12)',color:'#10b981',padding:'2px 8px',borderRadius:99,fontWeight:600}}>✓ Done</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── HABITS PAGE ──────────────────────────────────────────────────────────────
+function HabitsPage({ search }) {
+  const { habits, todayCompletions, toggleHabit, deleteHabit } = useApp();
+  const [modal, setModal] = useState(null); // null | 'add' | habit
+  const [catFilter, setCatFilter] = useState('All');
+
+  const filtered = habits.filter(h => {
+    const matchSearch = h.name.toLowerCase().includes(search.toLowerCase());
+    const matchCat = catFilter==='All' || h.category===catFilter;
+    return matchSearch && matchCat;
+  });
+
+  return (
+    <div className="page-content">
+      {modal && <HabitModal habit={modal==='add'?null:modal} onClose={()=>setModal(null)} />}
+      <div className="section-header">
+        <div className="section-title" style={{fontSize:18}}>Your Habits</div>
+        <button className="btn btn-primary" onClick={()=>setModal('add')}>+ Add Habit</button>
+      </div>
+      <div className="filter-row">
+        {CATEGORIES.map(c => <div key={c} className={`filter-chip ${catFilter===c?'active':''}`} onClick={()=>setCatFilter(c)}>{c}</div>)}
+      </div>
+      {filtered.length===0 ? (
+        <div className="card empty-state" style={{padding:'60px 20px'}}>
+          <div className="empty-icon">📋</div>
+          <div className="empty-title">{search ? 'No matching habits' : 'No habits yet'}</div>
+          <div className="empty-desc">{search ? 'Try a different search term' : 'Click "Add Habit" to create your first habit'}</div>
+          {!search && <button className="btn btn-primary" style={{marginTop:16}} onClick={()=>setModal('add')}>+ Create First Habit</button>}
+        </div>
+      ) : (
+        <div className="habit-list">
+          {filtered.map(h => {
+            const done = todayCompletions.includes(h.id);
+            const weekPct = (() => {
+              const last7 = getLast7Days();
+              const done7 = last7.filter(d => (completions_ref[d]||[]).includes(h.id)).length;
+              return Math.round((done7/7)*100);
+            })();
+            return (
+              <div key={h.id} className="habit-card card">
+                <div className={`habit-check ${done?'done':''}`} onClick={()=>toggleHabit(h.id)}
+                  style={{background:done?h.color:'transparent',borderColor:done?h.color:'var(--border2)',cursor:'pointer'}}>
+                  {done && <span style={{color:'#fff',fontSize:12}}>✓</span>}
+                </div>
+                <div className="habit-icon-wrap" style={{background:`${h.color}18`}}>{h.icon}</div>
+                <div className="habit-info">
+                  <div className="habit-name" style={{textDecoration:done?'line-through':'none',opacity:done?0.6:1}}>{h.name}</div>
+                  <div className="habit-meta">
+                    <span className="streak-badge">🔥 {h.streak}d streak</span>
+                    <span style={{fontSize:11,color:'var(--text3)'}}>{h.category}</span>
+                    <span style={{fontSize:11,color:'var(--text3)'}}>✅ {h.totalDone} total</span>
+                  </div>
+                </div>
+                <div className="habit-progress">
+                  <div className="progress-bar"><div className="progress-fill" style={{width:`${Math.min(h.streak/30*100,100)}%`,background:h.color}} /></div>
+                  <div className="progress-pct" style={{color:'var(--text3)'}}>{h.streak}/30d</div>
+                </div>
+                <div className="habit-actions">
+                  <div className="action-btn" onClick={()=>setModal(h)} title="Edit">✏️</div>
+                  <div className="action-btn danger" onClick={()=>deleteHabit(h.id)} title="Delete">🗑️</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// need a ref to completions for weekPct
+let completions_ref = {};
+
+// ─── ANALYTICS PAGE ───────────────────────────────────────────────────────────
+function AnalyticsPage() {
+  const { habits, completions } = useApp();
+  const chartRef = useRef(null);
+  const chart2Ref = useRef(null);
+  const chartInst = useRef(null);
+  const chart2Inst = useRef(null);
+  const last30 = getLast30Days();
+  const last7 = getLast7Days();
+
+  const weekData = last7.map(d => {
+    const done = habits.filter(h=>(completions[d]||[]).includes(h.id)).length;
+    return { label: new Date(d+'T00:00:00').toLocaleDateString('en',{weekday:'short'}), value: habits.length>0?Math.round((done/habits.length)*100):0 };
+  });
+
+  const catData = CATEGORIES.filter(c=>c!=='All').map(c => {
+    const catHabits = habits.filter(h=>h.category===c);
+    const done = catHabits.reduce((a,h)=>a+h.totalDone,0);
+    return { label:c, value:done };
+  }).filter(x=>x.value>0);
+
+  useEffect(() => {
+    if(!chartRef.current) return;
+    if(chartInst.current) chartInst.current.destroy();
+    chartInst.current = new Chart(chartRef.current, {
+      type:'line',
+      data:{
+        labels: weekData.map(x=>x.label),
+        datasets:[{ label:'Completion %', data: weekData.map(x=>x.value), borderColor:'#6c63ff', backgroundColor:'rgba(108,99,255,0.08)', fill:true, tension:0.4, pointBackgroundColor:'#6c63ff', pointRadius:5 }]
+      },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ min:0,max:100, ticks:{color:'#8896b3',callback:v=>v+'%'}, grid:{color:'rgba(255,255,255,0.05)'} }, x:{ ticks:{color:'#8896b3'}, grid:{color:'rgba(255,255,255,0.05)'} } } }
+    });
+    return () => { if(chartInst.current) chartInst.current.destroy(); };
+  }, [habits, completions]);
+
+  useEffect(() => {
+    if(!chart2Ref.current || catData.length===0) return;
+    if(chart2Inst.current) chart2Inst.current.destroy();
+    const colors = ['#6c63ff','#22d3ee','#10b981','#f59e0b','#f43f5e','#ec4899'];
+    chart2Inst.current = new Chart(chart2Ref.current, {
+      type:'doughnut',
+      data:{ labels:catData.map(x=>x.label), datasets:[{ data:catData.map(x=>x.value), backgroundColor:colors.slice(0,catData.length), borderWidth:2, borderColor:'#0d1422' }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right',labels:{color:'#8896b3',font:{size:12}}}} }
+    });
+    return () => { if(chart2Inst.current) chart2Inst.current.destroy(); };
+  }, [habits, completions]);
+
+  const totalDone = habits.reduce((a,h)=>a+h.totalDone,0);
+  const avgStreak = habits.length>0 ? Math.round(habits.reduce((a,h)=>a+h.streak,0)/habits.length) : 0;
+  const best = habits.reduce((b,h)=>h.streak>b.streak?h:b, {streak:0,name:'—',icon:'❓'});
+  const heatmap30 = getLast30Days();
+
+  return (
+    <div className="page-content">
+      <div className="stat-grid" style={{marginBottom:24}}>
+        {[
+          { label:'Total Completions', value:totalDone, icon:'✅', color:'#10b981' },
+          { label:'Average Streak', value:avgStreak+'d', icon:'🔥', color:'#f59e0b' },
+          { label:'Active Habits', value:habits.length, icon:'📋', color:'#6c63ff' },
+          { label:'Best Habit', value:best.name.split(' ')[0], icon:best.icon, color:'#22d3ee' },
+        ].map(s => (
+          <div key={s.label} className="card stat-card" style={{padding:20}}>
+            <div className="stat-icon" style={{background:`${s.color}18`}}>{s.icon}</div>
+            <div className="stat-label">{s.label}</div>
+            <div className="stat-value" style={{color:s.color,fontSize:22}}>{s.value}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid-2" style={{marginBottom:24}}>
+        <div className="card" style={{padding:20}}>
+          <div className="section-title" style={{marginBottom:16}}>📈 7-Day Completion Rate</div>
+          <div style={{height:200}}>
+            <canvas ref={chartRef} role="img" aria-label="Weekly completion rate line chart" />
+          </div>
+        </div>
+        <div className="card" style={{padding:20}}>
+          <div className="section-title" style={{marginBottom:16}}>🥧 Habits by Category</div>
+          {catData.length===0 ? (
+            <div className="empty-state" style={{padding:'40px 20px'}}>
+              <div className="empty-title">No data yet</div>
+              <div className="empty-desc">Complete some habits to see category breakdown</div>
+            </div>
+          ) : (
+            <div style={{height:200}}>
+              <canvas ref={chart2Ref} role="img" aria-label="Habits by category donut chart" />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* HEATMAP */}
+      <div className="card" style={{padding:20,marginBottom:24}}>
+        <div className="section-title" style={{marginBottom:16}}>🗓 30-Day Habit Heatmap</div>
+        <div style={{overflowX:'auto'}}>
+          <div className="heatmap">
+            {Array.from({length:5}, (_,week) => (
+              <div key={week} className="heatmap-week">
+                {Array.from({length:6}, (_,day) => {
+                  const idx = week*6+day;
+                  const d = heatmap30[idx];
+                  if(!d) return <div key={day} className="heatmap-cell" style={{background:'transparent'}} />;
+                  const done = habits.filter(h=>(completions[d]||[]).includes(h.id)).length;
+                  const pct = habits.length>0 ? done/habits.length : 0;
+                  const opacity = pct===0?0.1:0.2+pct*0.8;
+                  return <div key={day} className="heatmap-cell" style={{background:`rgba(108,99,255,${opacity})`}} title={`${d}: ${Math.round(pct*100)}%`} />;
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{display:'flex',alignItems:'center',gap:8,marginTop:12,fontSize:11,color:'var(--text3)'}}>
+          <span>Less</span>
+          {[0.1,0.3,0.5,0.7,0.9].map(o=><div key={o} style={{width:12,height:12,borderRadius:3,background:`rgba(108,99,255,${o})`}} />)}
+          <span>More</span>
+        </div>
+      </div>
+
+      {/* INSIGHTS */}
+      <div className="card" style={{padding:20}}>
+        <div className="section-title" style={{marginBottom:16}}>💡 Smart Insights</div>
+        {habits.length===0 ? (
+          <div className="empty-state" style={{padding:'20px'}}>
+            <div className="empty-title">Start tracking to get insights</div>
+          </div>
+        ) : (
+          <>
+            <div className="insight-card" style={{background:'rgba(16,185,129,0.08)',borderColor:'rgba(16,185,129,0.2)'}}>
+              <div className="insight-title" style={{color:'#10b981'}}>🌟 Top Performer</div>
+              <div className="insight-text" style={{color:'var(--text2)'}}>Your best habit is <strong>{best.icon} {best.name}</strong> with a {best.streak}-day streak. Keep it up!</div>
+            </div>
+            <div className="insight-card" style={{background:'rgba(108,99,255,0.08)',borderColor:'rgba(108,99,255,0.2)'}}>
+              <div className="insight-title" style={{color:'#a78bfa'}}>📊 Completion Rate</div>
+              <div className="insight-text" style={{color:'var(--text2)'}}>You've averaged {avgStreak} days per habit. Consistency is key to long-term success.</div>
+            </div>
+            <div className="insight-card" style={{background:'rgba(245,158,11,0.08)',borderColor:'rgba(245,158,11,0.2)'}}>
+              <div className="insight-title" style={{color:'#f59e0b'}}>🔥 Streak Watch</div>
+              <div className="insight-text" style={{color:'var(--text2)'}}>You have {habits.filter(h=>h.streak>0).length} habits with active streaks. Don't break the chain!</div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── CALENDAR PAGE ─────────────────────────────────────────────────────────────
+function CalendarPage() {
+  const { habits, completions, today } = useApp();
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedDay, setSelectedDay] = useState(null);
+
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const todayObj = new Date();
+
+  const prevMonth = () => setCurrentDate(d => new Date(d.getFullYear(), d.getMonth()-1, 1));
+  const nextMonth = () => setCurrentDate(d => new Date(d.getFullYear(), d.getMonth()+1, 1));
+
+  const getDayData = (day) => {
+    const d = new Date(year, month, day);
+    const ds = dateStr(d);
+    const done = habits.filter(h=>(completions[ds]||[]).includes(h.id));
+    const pct = habits.length>0 ? Math.round((done.length/habits.length)*100) : 0;
+    return { ds, done, pct };
+  };
+
+  const selData = selectedDay ? getDayData(selectedDay) : null;
+
+  return (
+    <div className="page-content">
+      <div className="grid-2" style={{alignItems:'start'}}>
+        <div className="card" style={{padding:20}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
+            <div style={{fontFamily:'var(--font-display)',fontSize:18,fontWeight:700}}>{MONTHS[month]} {year}</div>
+            <div style={{display:'flex',gap:8}}>
+              <button className="action-btn" onClick={prevMonth}>←</button>
+              <button className="action-btn" onClick={nextMonth}>→</button>
+            </div>
+          </div>
+          <div className="cal-header">
+            {DAYS.map(d => <div key={d} className="cal-header-day">{d}</div>)}
+          </div>
+          <div className="cal-grid">
+            {Array.from({length:firstDay}, (_,i) => <div key={`e${i}`} className="cal-day empty" />)}
+            {Array.from({length:daysInMonth}, (_,i) => {
+              const day = i+1;
+              const { ds, done, pct } = getDayData(day);
+              const isToday = year===todayObj.getFullYear() && month===todayObj.getMonth() && day===todayObj.getDate();
+              const isFuture = new Date(year, month, day) > todayObj;
+              const bg = pct===100?'rgba(16,185,129,0.2)':pct>0?`rgba(108,99,255,${pct/200+0.05})`:'transparent';
+              return (
+                <div key={day} className={`cal-day ${isToday?'today':''} ${done.length>0?'has-data':''}`}
+                  style={{background:bg, color:pct===100?'#10b981':'var(--text)', opacity:isFuture?0.3:1, cursor:isFuture?'default':'pointer'}}
+                  onClick={()=>!isFuture && setSelectedDay(day)}>
+                  {day}
+                </div>
+              );
+            })}
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:8,marginTop:12,fontSize:11,color:'var(--text3)',flexWrap:'wrap'}}>
+            <span style={{display:'flex',alignItems:'center',gap:4}}><span style={{width:10,height:10,borderRadius:2,background:'rgba(16,185,129,0.4)',display:'inline-block'}} />100% complete</span>
+            <span style={{display:'flex',alignItems:'center',gap:4}}><span style={{width:10,height:10,borderRadius:2,background:'rgba(108,99,255,0.3)',display:'inline-block'}} />Partial</span>
+          </div>
+        </div>
+
+        <div style={{display:'flex',flexDirection:'column',gap:16}}>
+          {selData ? (
+            <div className="card" style={{padding:20}}>
+              <div className="section-title" style={{marginBottom:12}}>
+                {MONTHS[month]} {selectedDay} — {selData.pct}% complete
+              </div>
+              {selData.done.length===0 ? (
+                <div className="empty-state" style={{padding:'20px'}}>
+                  <div className="empty-title">No habits completed</div>
+                </div>
+              ) : (
+                <div style={{display:'flex',flexDirection:'column',gap:8}}>
+                  {selData.done.map(h => (
+                    <div key={h.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 12px',background:'var(--surface)',borderRadius:'var(--r)',border:'1px solid var(--border)'}}>
+                      <span style={{fontSize:18}}>{h.icon}</span>
+                      <span style={{fontSize:14,fontWeight:500,color:'#10b981'}}>✓ {h.name}</span>
+                    </div>
+                  ))}
+                  {habits.filter(h=>!selData.done.find(d=>d.id===h.id)).map(h => (
+                    <div key={h.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 12px',background:'var(--surface)',borderRadius:'var(--r)',border:'1px solid var(--border)',opacity:0.4}}>
+                      <span style={{fontSize:18}}>{h.icon}</span>
+                      <span style={{fontSize:14,fontWeight:500,color:'var(--text3)'}}>✗ {h.name}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="card" style={{padding:20}}>
+              <div className="empty-state" style={{padding:'30px 20px'}}>
+                <div className="empty-icon">📅</div>
+                <div className="empty-title">Select a day</div>
+                <div className="empty-desc">Click on any day to see what habits were completed</div>
+              </div>
+            </div>
+          )}
+          <div className="card" style={{padding:20}}>
+            <div className="section-title" style={{marginBottom:12}}>🏆 All Achievements</div>
+            <div style={{display:'flex',flexDirection:'column',gap:8}}>
+              {ACHIEVEMENTS.map(a => {
+                const earned = a.req(habits, completions, today);
+                return (
+                  <div key={a.id} className="achievement" style={{opacity:earned?1:0.35}}>
+                    <div className="achievement-icon" style={{background:`${a.color}18`}}>{a.icon}</div>
+                    <div>
+                      <div className="achievement-name">{a.name}</div>
+                      <div className="achievement-desc">{a.desc}</div>
+                    </div>
+                    {earned && <span style={{marginLeft:'auto',fontSize:10,background:'rgba(16,185,129,0.15)',color:'#10b981',padding:'2px 8px',borderRadius:99,fontWeight:700}}>✓</span>}
+                    {!earned && <span style={{marginLeft:'auto',fontSize:10,background:'var(--border)',color:'var(--text3)',padding:'2px 8px',borderRadius:99,fontWeight:600}}>Locked</span>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── SETTINGS PAGE ─────────────────────────────────────────────────────────────
+function SettingsPage() {
+  const { habits, completions, theme, setTheme, addToast } = useApp();
+  const [notif, setNotif] = useState(true);
+  const [sounds, setSounds] = useState(false);
+  const [showClear, setShowClear] = useState(false);
+
+  const exportData = () => {
+    const data = { habits, completions, exportedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'habitflow-data.json'; a.click();
+    addToast('Data exported successfully! 📦');
+  };
+
+  const clearData = () => {
+    localStorage.clear();
+    addToast('All data cleared. Refresh the page.', 'error');
+    setShowClear(false);
+  };
+
+  return (
+    <div className="page-content">
+      {showClear && (
+        <div className="modal-overlay" onClick={()=>setShowClear(false)}>
+          <div className="modal" onClick={e=>e.stopPropagation()}>
+            <div className="modal-title">⚠️ Clear All Data?</div>
+            <p style={{fontSize:14,color:'var(--text2)',marginBottom:20}}>This will permanently delete all your habits, streaks, and history. This action cannot be undone.</p>
+            <div className="modal-actions">
+              <button className="btn btn-ghost" onClick={()=>setShowClear(false)}>Cancel</button>
+              <button className="btn btn-danger" onClick={clearData}>Yes, Delete Everything</button>
+            </div>
+          </div>
+        </div>
+      )}
+      <div style={{maxWidth:600}}>
+        <div className="settings-section">
+          <div className="settings-title">🎨 Appearance</div>
+          <div className="settings-row">
+            <div><div className="settings-row-label">Dark Mode</div><div className="settings-row-sub">Switch between dark and light theme</div></div>
+            <div className={`toggle ${theme==='dark'?'on':''}`} onClick={()=>setTheme(t=>t==='dark'?'light':'dark')} />
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <div className="settings-title">🔔 Notifications</div>
+          <div className="settings-row">
+            <div><div className="settings-row-label">Daily Reminders</div><div className="settings-row-sub">Get reminded to complete your habits</div></div>
+            <div className={`toggle ${notif?'on':''}`} onClick={()=>setNotif(n=>!n)} />
+          </div>
+          <div className="settings-row">
+            <div><div className="settings-row-label">Sound Effects</div><div className="settings-row-sub">Play sounds on completion</div></div>
+            <div className={`toggle ${sounds?'on':''}`} onClick={()=>setSounds(s=>!s)} />
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <div className="settings-title">📊 Statistics</div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:12}}>
+            {[
+              { label:'Total Habits', value:habits.length },
+              { label:'Total Completions', value:habits.reduce((a,h)=>a+h.totalDone,0) },
+              { label:'Best Streak', value:habits.reduce((m,h)=>Math.max(m,h.streak),0)+'d' },
+            ].map(s => (
+              <div key={s.label} className="card" style={{padding:'14px 16px',textAlign:'center'}}>
+                <div style={{fontFamily:'var(--font-display)',fontSize:24,fontWeight:800,color:'var(--accent2)'}}>{s.value}</div>
+                <div style={{fontSize:11,color:'var(--text3)',marginTop:4}}>{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <div className="settings-title">💾 Data Management</div>
+          <div className="settings-row" style={{cursor:'pointer'}} onClick={exportData}>
+            <div><div className="settings-row-label">Export Data</div><div className="settings-row-sub">Download your habits as JSON</div></div>
+            <span style={{fontSize:18}}>📥</span>
+          </div>
+          <div className="settings-row" style={{cursor:'pointer',borderColor:'rgba(244,63,94,0.2)'}} onClick={()=>setShowClear(true)}>
+            <div><div className="settings-row-label" style={{color:'var(--rose)'}}>Clear All Data</div><div className="settings-row-sub">Permanently delete everything</div></div>
+            <span style={{fontSize:18}}>🗑️</span>
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <div className="settings-title">ℹ️ About</div>
+          <div className="card" style={{padding:20}}>
+            <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:12}}>
+              <div className="logo-icon">⚡</div>
+              <div>
+                <div style={{fontFamily:'var(--font-display)',fontSize:18,fontWeight:700}}>HabitFlow</div>
+                <div style={{fontSize:12,color:'var(--text3)'}}>Version 1.0.0</div>
+              </div>
+            </div>
+            <div style={{fontSize:13,color:'var(--text2)',lineHeight:1.6}}>
+              A premium smart habit tracking platform built for productivity and personal growth.
+            </div>
+            <div className="divider" />
+            <div style={{fontSize:13,color:'var(--text3)'}}>Created with ❤️ by <strong style={{color:'var(--accent2)'}}>Muhammad Haseeb</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── HABIT HABITS PAGE (needs completions_ref) ─────────────────────────────────
+function HabitsPageWrapper({ search }) {
+  const { habits, completions, todayCompletions, toggleHabit, deleteHabit } = useApp();
+  completions_ref = completions;
+  const [modal, setModal] = useState(null);
+  const [catFilter, setCatFilter] = useState('All');
+
+  const filtered = habits.filter(h => {
+    const matchSearch = h.name.toLowerCase().includes(search.toLowerCase());
+    const matchCat = catFilter==='All' || h.category===catFilter;
+    return matchSearch && matchCat;
+  });
+
+  return (
+    <div className="page-content">
+      {modal && <HabitModal habit={modal==='add'?null:modal} onClose={()=>setModal(null)} />}
+      <div className="section-header">
+        <div style={{fontFamily:'var(--font-display)',fontSize:18,fontWeight:700}}>Your Habits</div>
+        <button className="btn btn-primary" onClick={()=>setModal('add')}>+ Add Habit</button>
+      </div>
+      <div className="filter-row">
+        {CATEGORIES.map(c => <div key={c} className={`filter-chip ${catFilter===c?'active':''}`} onClick={()=>setCatFilter(c)}>{c}</div>)}
+      </div>
+      {filtered.length===0 ? (
+        <div className="card empty-state" style={{padding:'60px 20px'}}>
+          <div className="empty-icon">📋</div>
+          <div className="empty-title">{search ? 'No matching habits' : 'No habits yet'}</div>
+          <div className="empty-desc">{search ? 'Try a different search term' : 'Click "Add Habit" to create your first habit and start building better routines!'}</div>
+          {!search && <button className="btn btn-primary" style={{marginTop:16}} onClick={()=>setModal('add')}>✨ Create First Habit</button>}
+        </div>
+      ) : (
+        <div className="habit-list">
+          {filtered.map(h => {
+            const done = todayCompletions.includes(h.id);
+            const last7 = getLast7Days();
+            const done7 = last7.filter(d=>(completions[d]||[]).includes(h.id)).length;
+            const weekPct = Math.round((done7/7)*100);
+            return (
+              <div key={h.id} className="habit-card card">
+                <div className={`habit-check ${done?'done':''}`} onClick={()=>toggleHabit(h.id)}
+                  style={{background:done?h.color:'transparent',borderColor:done?h.color:'var(--border2)',cursor:'pointer'}}>
+                  {done && <span style={{color:'#fff',fontSize:12}}>✓</span>}
+                </div>
+                <div className="habit-icon-wrap" style={{background:`${h.color}18`}}>{h.icon}</div>
+                <div className="habit-info">
+                  <div className="habit-name" style={{textDecoration:done?'line-through':'none',opacity:done?0.5:1}}>{h.name}</div>
+                  <div className="habit-meta">
+                    <span className="streak-badge">🔥 {h.streak}d streak</span>
+                    <span style={{fontSize:11,color:'var(--text3)',background:'var(--surface2)',padding:'1px 7px',borderRadius:99}}>{h.category}</span>
+                    <span style={{fontSize:11,color:'var(--text3)'}}>✅ {h.totalDone} done</span>
+                  </div>
+                </div>
+                <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:4,minWidth:80}}>
+                  <div className="progress-bar" style={{width:80}}><div className="progress-fill" style={{width:`${weekPct}%`,background:h.color}} /></div>
+                  <div style={{fontSize:10,color:'var(--text3)'}}>This week: {weekPct}%</div>
+                </div>
+                <div className="habit-actions">
+                  <div className="action-btn" onClick={()=>setModal(h)} title="Edit">✏️</div>
+                  <div className="action-btn danger" onClick={()=>deleteHabit(h.id)} title="Delete">🗑️</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── ROOT APP ─────────────────────────────────────────────────────────────────
+function App() {
+  const [page, setPage] = useState('dashboard');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [search, setSearch] = useState('');
+
+  return (
+    <AppProvider>
+      <div className="app">
+        <Sidebar page={page} setPage={setPage} open={sidebarOpen} setOpen={setSidebarOpen} />
+        <div className="main">
+          <Topbar page={page} setOpen={setSidebarOpen} search={search} setSearch={setSearch} />
+          {page==='dashboard' && <Dashboard setPage={setPage} />}
+          {page==='habits' && <HabitsPageWrapper search={search} />}
+          {page==='analytics' && <AnalyticsPage />}
+          {page==='calendar' && <CalendarPage />}
+          {page==='settings' && <SettingsPage />}
+        </div>
+        <Toasts />
+      </div>
+    </AppProvider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
